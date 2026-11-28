@@ -1,0 +1,3 @@
+databaseChangeLog:
+  - include:
+      file: db/migration/changelog/changes/001-create-organization-table.sql
