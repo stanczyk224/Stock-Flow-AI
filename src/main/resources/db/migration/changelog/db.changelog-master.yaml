@@ -3,3 +3,9 @@ databaseChangeLog:
       file: db/migration/changelog/changes/001-create-organization-table.sql
   - include:
       file: db/migration/changelog/changes/002-create-company-table.sql
+  - include:
+      file: db/migration/changelog/changes/003-alter-company-table.sql
+  - include:
+      file: db/migration/changelog/changes/004-create-warehouse-table.sql
+  - include:
+      file: db/migration/changelog/changes/005-create-company-warehouse.sql
