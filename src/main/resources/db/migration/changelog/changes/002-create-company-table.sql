@@ -1,0 +1,31 @@
+CREATE TABLE company(
+    id UUID PRIMARY KEY DEFAULT uuidv7(),
+    organization_id UUID NOT NULL,
+    code VARCHAR(50) NOT NULL,
+    legal_name VARCHAR(255) NOT NULL,
+    display_name VARCHAR(150) NOT NULL,
+    trade_name VARCHAR(150),
+    tax_id VARCHAR(50),
+    registration_number VARCHAR(100),
+    legal_address VARCHAR(500),
+    website VARCHAR(255),
+    contact_email VARCHAR(255),
+    contact_phone VARCHAR(30),
+    contact_person VARCHAR(150),
+    country_code CHAR(2) NOT NULL,
+    default_currency CHAR(3) DEFAULT 'USD' NOT NULL,
+    timezone VARCHAR(64) NOT NULL,
+    locale VARCHAR(10) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE',
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    created_by UUID,
+    updated_by UUID,
+    description TEXT,
+    CONSTRAINT fk_company_organization
+        FOREIGN KEY (organization_id)
+        REFERENCES organization(id),
+    CONSTRAINT chk_company_status CHECK (status IN ('ACTIVE', 'SUSPENDED', 'ARCHIVED')),
+    CONSTRAINT uq_company_org_code UNIQUE (organization_id, code),
+    CONSTRAINT chk_company_currency_format CHECK (default_currency ~ '^[A-Z]{3}$')
+);
