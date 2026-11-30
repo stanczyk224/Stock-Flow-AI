@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -24,18 +24,19 @@ public class Organization {
     @Column(nullable = false)
     private String code;
     @Column(name = "createdAt", updatable = false, nullable = false)
-    private LocalDateTime createdAt;
+    private Instant createdAt;
     @Column(name = "updatedAt", nullable = false)
-    private LocalDateTime updatedAt;
+    private Instant updatedAt;
     private boolean active;
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = LocalDateTime.now();
-        this.active = true;
+        Instant now = Instant.now();
+        this.createdAt = now;
+        this.updatedAt = now;
     }
+
     @PreUpdate
     protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+        this.updatedAt = Instant.now();
     }
 }
