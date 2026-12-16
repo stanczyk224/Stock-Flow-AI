@@ -1,0 +1,29 @@
+package stockflow.app.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import stockflow.app.model.UnitOfMeasure;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface UnitOfMeasureRepository extends JpaRepository<UnitOfMeasure, UUID> {
+    @Query("""
+    SELECT u
+    FROM UnitOfMeasure u
+    WHERE u.organization.id = :organizationId
+       OR u.organization IS NULL
+    """)
+    List<UnitOfMeasure> findAvailableUnits(
+            @Param("organizationId") UUID organizationId
+    );
+
+    List<UnitOfMeasure> findByOrganizationIsNull();
+
+    boolean findByOrganizationIsNull(String code);
+
+    boolean existsByCodeAndOrganizationId(String code, UUID organizationId);
+
+    boolean existsByCode(String code);
+}
