@@ -26,7 +26,6 @@ public class UnitOfMeasure {
     @Column(name = "code", nullable = false, length = 20, updatable = false)
     private String code;
 
-    @Setter
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
@@ -37,12 +36,9 @@ public class UnitOfMeasure {
             Organization organization,
             String code,
             String name,
-            boolean allowFractional
-    ) {
-        if(code == null || code.isBlank()) throw new IllegalArgumentException();
-
-        if(name == null || name.isBlank()) throw new IllegalArgumentException();
-
+            boolean allowFractional) {
+        validateCode(code); 
+        validateName(name);
 
         this.organization = organization;
         this.code = code;
@@ -50,20 +46,37 @@ public class UnitOfMeasure {
         this.allowFractional = allowFractional;
     }
 
+    private static void validateCode(String code) {
+        if (code == null || code.isBlank() || code.length() > 20)
+            throw new IllegalArgumentException(
+                    "UOM code must contain between 1 and 20 characters and must not be blank");
+    }
+
+    private static void validateName(String name) {
+        if (name == null || name.isBlank() || name.length() > 100)
+            throw new IllegalArgumentException(
+                    "UOM name must contain between 1 and 100 characters and must not be blank");
+    }
+
+    public void rename(String name) {
+        validateName(name);
+        this.name = name;
+    }
+
     public static UnitOfMeasure createGlobal(
             String code,
             String name,
-            boolean allowFractional
-    ) {
+            boolean allowFractional) {
         return new UnitOfMeasure(null, code, name, allowFractional);
     }
-    public static UnitOfMeasure createCustom (
+
+    public static UnitOfMeasure createCustom(
             Organization organization,
             String code,
             String name,
-            boolean allowFractional
-    ) {
+            boolean allowFractional) {
         Objects.requireNonNull(organization, "Organization must not be null");
+
         return new UnitOfMeasure(organization, code, name, allowFractional);
     }
 }

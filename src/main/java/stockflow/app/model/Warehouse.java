@@ -17,19 +17,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(
-        name = "warehouse",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uq_warehouse_id_org",
-                        columnNames = {"id", "organization_id"}
-                ),
-                @UniqueConstraint(
-                        name = "uq_warehouse_org_code",
-                        columnNames = {"organization_id", "code"}
-                )
-        }
-)
+@Table(name = "warehouse", uniqueConstraints = {
+        @UniqueConstraint(name = "uq_warehouse_id_org", columnNames = { "id", "organization_id" }),
+        @UniqueConstraint(name = "uq_warehouse_org_code", columnNames = { "organization_id", "code" })
+})
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
