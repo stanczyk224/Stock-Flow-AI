@@ -24,6 +24,8 @@ public interface UnitOfMeasureRepository extends JpaRepository<UnitOfMeasure, UU
     boolean findByOrganizationIsNull(String code);
 
     boolean existsByCodeAndOrganizationId(String code, UUID organizationId);
+    
+    boolean existsByCodeAndOrganizationIsNull(String code);
 
     boolean existsByCode(String code);
 }
