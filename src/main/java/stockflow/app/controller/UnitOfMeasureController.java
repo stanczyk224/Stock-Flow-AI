@@ -1,8 +1,10 @@
 package stockflow.app.controller;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +22,18 @@ import stockflow.app.service.UnitOfMeasureService;
 public class UnitOfMeasureController {
 
     private final UnitOfMeasureService unitOfMeasureService;
+    
+    private UnitOfMeasureResponse toResponse(UnitOfMeasure uom) {
+        return new UnitOfMeasureResponse(
+                uom.getId(),
+                uom.getOrganization() == null
+                    ? null
+                    : uom.getOrganization().getId(),
+                uom.getCode(),
+                uom.getName(),
+                uom.isAllowFractional()
+                );
+    }
 
     @PostMapping
     public ResponseEntity<UnitOfMeasureResponse> createCustomUnit(
@@ -35,4 +49,13 @@ public class UnitOfMeasureController {
                 .status(HttpStatus.CREATED)
                 .body(UnitOfMeasureResponse.from(uom));
     }
+    @GetMapping
+    public ResponseEntity<List<UnitOfMeasureResponse>> getAvailableUnits(
+            @PathVariable("organizationId") UUID organizationId) {
+            List<UnitOfMeasure> uoms = unitOfMeasureService.getAvailableUnits(organizationId);
+            List<UnitOfMeasureResponse> responses = uoms.stream()
+                .map(this::toResponse)
+                .toList();
+            return ResponseEntity.ok(responses);
+            }
 }

@@ -1,11 +1,13 @@
 package stockflow.app.service;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import stockflow.app.exception.OrganizationNotFoundException;
 import stockflow.app.model.Organization;
 import stockflow.app.model.UnitOfMeasure;
 import stockflow.app.repository.OrganizationRepository;
@@ -16,6 +18,7 @@ import stockflow.app.repository.UnitOfMeasureRepository;
 public class UnitOfMeasureService {
     private final UnitOfMeasureRepository unitOfMeasureRepository;
     private final OrganizationRepository organizationRepository;
+
     @Transactional
     public UnitOfMeasure createCustomUnit(UUID organizationId, String code, String name, boolean allowFractional) {
         Organization organization = organizationRepository
@@ -37,4 +40,11 @@ public class UnitOfMeasureService {
 
     }
 
+    @Transactional(readOnly = true)
+    public List<UnitOfMeasure> getAvailableUnits(UUID organizationId) {
+        if (!organizationRepository.existsById(organizationId)) {
+            throw new OrganizationNotFoundException(organizationId);
+        }
+        return unitOfMeasureRepository.findAvailableUnits(organizationId);
+    }
 }
