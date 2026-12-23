@@ -8,6 +8,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import stockflow.app.exception.OrganizationNotFoundException;
+import stockflow.app.exception.UnitOfMeasureCodeConflictException;
+import stockflow.app.exception.UnitOfMeasureNotFoundException;
 import stockflow.app.model.Organization;
 import stockflow.app.model.UnitOfMeasure;
 import stockflow.app.repository.OrganizationRepository;
@@ -16,28 +18,45 @@ import stockflow.app.repository.UnitOfMeasureRepository;
 @Service
 @RequiredArgsConstructor
 public class UnitOfMeasureService {
+
     private final UnitOfMeasureRepository unitOfMeasureRepository;
     private final OrganizationRepository organizationRepository;
 
     @Transactional
-    public UnitOfMeasure createCustomUnit(UUID organizationId, String code, String name, boolean allowFractional) {
+    public UnitOfMeasure createCustomUnit(
+            UUID organizationId,
+            String code,
+            String name,
+            boolean allowFractional) {
+
+        long lockKey = code.hashCode();
+
+        unitOfMeasureRepository.acquireCodeLock(lockKey);
+
         Organization organization = organizationRepository
                 .findById(organizationId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Organization not found: " + organizationId));
-        boolean customCodeExists = unitOfMeasureRepository.existsByCodeAndOrganizationId(code, organizationId);
+                .orElseThrow(() -> new OrganizationNotFoundException(organizationId));
+
+        boolean customCodeExists = unitOfMeasureRepository
+                .existsByCodeAndOrganizationId(code, organizationId);
+
         if (customCodeExists) {
-            throw new IllegalArgumentException(
+            throw new UnitOfMeasureCodeConflictException(
                     "Unit with this code already exists: " + code);
         }
-        boolean globalCodeExists = unitOfMeasureRepository.existsByCodeAndOrganizationIsNull(code);
+
+        boolean globalCodeExists = unitOfMeasureRepository
+                .existsByCodeAndOrganizationIsNull(code);
+
         if (globalCodeExists) {
-            throw new IllegalArgumentException(
+            throw new UnitOfMeasureCodeConflictException(
                     "Global unit with this code already exists: " + code);
         }
-        UnitOfMeasure unitOfMeasure = UnitOfMeasure.createCustom(organization, code, name, allowFractional);
-        return unitOfMeasureRepository.save(unitOfMeasure);
 
+        UnitOfMeasure unitOfMeasure = UnitOfMeasure.createCustom(
+                organization, code, name, allowFractional);
+
+        return unitOfMeasureRepository.save(unitOfMeasure);
     }
 
     @Transactional(readOnly = true)
@@ -45,6 +64,39 @@ public class UnitOfMeasureService {
         if (!organizationRepository.existsById(organizationId)) {
             throw new OrganizationNotFoundException(organizationId);
         }
+
         return unitOfMeasureRepository.findAvailableUnits(organizationId);
+    }
+
+    @Transactional
+    public UnitOfMeasure renameCustomUnit(
+            UUID organizationId,
+            UUID unitId,
+            String newName) {
+
+        UnitOfMeasure uom = unitOfMeasureRepository
+                .findByIdAndOrganizationId(unitId, organizationId)
+                .orElseThrow(() -> new UnitOfMeasureNotFoundException(unitId, organizationId));
+
+        uom.rename(newName);
+
+        return uom;
+    }
+
+    @Transactional
+    public UnitOfMeasure createGlobalUnit(
+            String code,
+            String name,
+            boolean allowFractional) {
+        long lockKey = code.hashCode();
+
+        unitOfMeasureRepository.acquireCodeLock(lockKey);
+
+        if (unitOfMeasureRepository.existsByCode(code)) {
+            throw new UnitOfMeasureCodeConflictException("Unit with code: " + code + " already exists");
+        }
+        UnitOfMeasure uom = UnitOfMeasure.createGlobal(code, name, allowFractional);
+        return unitOfMeasureRepository.save(uom);
+
     }
 }

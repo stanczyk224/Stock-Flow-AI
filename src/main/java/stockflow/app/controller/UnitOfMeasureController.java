@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import stockflow.app.dto.uom.CreateCustomUnitRequest;
+import stockflow.app.dto.uom.RenameUnitOfMeasureRequest;
 import stockflow.app.dto.uom.UnitOfMeasureResponse;
 import stockflow.app.model.UnitOfMeasure;
 import stockflow.app.service.UnitOfMeasureService;
@@ -57,5 +58,17 @@ public class UnitOfMeasureController {
                 .map(this::toResponse)
                 .toList();
             return ResponseEntity.ok(responses);
+            }
+    @PatchMapping("/{unitId}")
+    public ResponseEntity<UnitOfMeasureResponse> renameUnit(
+            @PathVariable("organizationId") UUID organizationId,
+            @PathVariable("unitId") UUID unitId,
+            @Valid @RequestBody RenameUnitOfMeasureRequest request) {
+            UnitOfMeasure uom = unitOfMeasureService.renameCustomUnit(
+                    organizationId,
+                    unitId,
+                    request.name()
+                    );
+            return ResponseEntity.ok(UnitOfMeasureResponse.from(uom));
             }
 }

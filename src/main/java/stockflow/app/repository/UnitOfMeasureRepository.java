@@ -6,26 +6,35 @@ import org.springframework.data.repository.query.Param;
 import stockflow.app.model.UnitOfMeasure;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface UnitOfMeasureRepository extends JpaRepository<UnitOfMeasure, UUID> {
     @Query("""
-    SELECT u
-    FROM UnitOfMeasure u
-    WHERE u.organization.id = :organizationId
-       OR u.organization IS NULL
-    """)
+            SELECT u
+            FROM UnitOfMeasure u
+            WHERE u.organization.id = :organizationId
+               OR u.organization IS NULL
+            """)
     List<UnitOfMeasure> findAvailableUnits(
-            @Param("organizationId") UUID organizationId
-    );
+            @Param("organizationId") UUID organizationId);
 
     List<UnitOfMeasure> findByOrganizationIsNull();
 
     boolean findByOrganizationIsNull(String code);
 
+    Optional<UnitOfMeasure> findByIdAndOrganizationId(
+            UUID id,
+            UUID organizationId);
+
     boolean existsByCodeAndOrganizationId(String code, UUID organizationId);
-    
+
     boolean existsByCodeAndOrganizationIsNull(String code);
 
     boolean existsByCode(String code);
+
+    @Query(nativeQuery = true, value = """
+                SELECT pg_advisory_xact_lock(:lockKey)
+            """)
+    void acquireCodeLock(@Param("lockKey") long lockKey);
 }
