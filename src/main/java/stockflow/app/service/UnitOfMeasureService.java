@@ -22,6 +22,11 @@ public class UnitOfMeasureService {
     private final UnitOfMeasureRepository unitOfMeasureRepository;
     private final OrganizationRepository organizationRepository;
 
+    @Transactional(readOnly = true)
+    public List<UnitOfMeasure> getGlobalUnits() {
+        return unitOfMeasureRepository.findByOrganizationIsNull();
+    }
+
     @Transactional
     public UnitOfMeasure createCustomUnit(
             UUID organizationId,
@@ -84,6 +89,15 @@ public class UnitOfMeasureService {
     }
 
     @Transactional
+    public UnitOfMeasure renameGlobalUnit(UUID unitId, String newName) {
+        UnitOfMeasure uom = unitOfMeasureRepository.findByIdAndOrganizationIsNull(unitId)
+                .orElseThrow(() -> new UnitOfMeasureNotFoundException(unitId));
+        uom.rename(newName);
+
+        return uom;
+    }
+
+    @Transactional
     public UnitOfMeasure createGlobalUnit(
             String code,
             String name,
@@ -98,5 +112,19 @@ public class UnitOfMeasureService {
         UnitOfMeasure uom = UnitOfMeasure.createGlobal(code, name, allowFractional);
         return unitOfMeasureRepository.save(uom);
 
+    }
+
+    @Transactional
+    public void deleteGlobalUnit(UUID unitId) {
+        UnitOfMeasure uom = unitOfMeasureRepository.findByIdAndOrganizationIsNull(unitId)
+            .orElseThrow(() -> new UnitOfMeasureNotFoundException(unitId));
+        unitOfMeasureRepository.delete(uom);
+    }
+
+    @Transactional
+    public void deleteCustomUnit(UUID organizationId, UUID unitId) {
+        UnitOfMeasure uom = unitOfMeasureRepository.findByIdAndOrganizationId(unitId, organizationId)
+            .orElseThrow(() -> new UnitOfMeasureNotFoundException(unitId, organizationId));
+        unitOfMeasureRepository.delete(uom);
     }
 }
