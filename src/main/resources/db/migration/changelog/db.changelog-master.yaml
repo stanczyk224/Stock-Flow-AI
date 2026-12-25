@@ -15,3 +15,5 @@ databaseChangeLog:
       file: db/migration/changelog/changes/007-create-unit-of-measure-table.sql
   - include:
       file: db/migration/changelog/changes/008-rename-constraint-uom.sql
+  - include:
+      file: db/migration/changelog/changes/009-create-product-table.sql

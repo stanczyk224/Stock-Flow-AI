@@ -19,9 +19,23 @@ public interface UnitOfMeasureRepository extends JpaRepository<UnitOfMeasure, UU
     List<UnitOfMeasure> findAvailableUnits(
             @Param("organizationId") UUID organizationId);
 
+    @Query("""
+            SELECT u
+            FROM UnitOfMeasure u
+            WHERE u.id = :unitId
+                AND (
+                     u.organization.id = :organizationId
+                     OR u.organization IS NULL
+                  )
+            """)
+    Optional<UnitOfMeasure> findAvailableUnit(
+            @Param("unitId") UUID unitId,
+            @Param("organizationId") UUID organizationId);
+
     List<UnitOfMeasure> findByOrganizationIsNull();
 
     boolean existsByCodeAndOrganizationIsNull(String code);
+
     Optional<UnitOfMeasure> findByIdAndOrganizationId(
             UUID id,
             UUID organizationId);

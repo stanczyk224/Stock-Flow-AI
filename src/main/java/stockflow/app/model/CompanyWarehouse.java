@@ -19,7 +19,7 @@ import java.util.UUID;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class CompanyWarehouse {
 
-    @EmbeddedId
+    @EmbeddedId 
     @EqualsAndHashCode.Include
     private CompanyWarehouseId id;
 
