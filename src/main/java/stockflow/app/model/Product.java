@@ -20,6 +20,7 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 import stockflow.app.enums.ProductStatus;
 import stockflow.app.enums.TrackingType;
+import stockflow.app.validation.DomainValidator;
 
 @Entity
 @Table(name = "product")
@@ -81,25 +82,17 @@ public class Product {
     }
 
     private static void validateName(String name) {
-        if (name == null || name.isBlank() || name.length() > 255) {
-            throw new IllegalArgumentException(
-                    "Product name must contain between 1 and 255 characters and must not be blank");
-        }
+        DomainValidator.validateRequiredString(name, 255, "Product name");
     }
 
     private static void validateSku(String sku) {
-        if (sku == null || sku.isBlank() || sku.length() > 100)
-            throw new IllegalArgumentException(
-                    "Product sku must contain between 1 and 100 characters and must not be blank");
+        DomainValidator.validateRequiredString(sku, 100, "Product sku");
     }
 
     private static void validateTracking(
             TrackingType trackingType,
             boolean expirationTrackingRequired) {
-        if (trackingType == null) {
-            throw new IllegalArgumentException(
-                    "Product tracking type must not be null");
-        }
+        DomainValidator.validateRequiredObject(trackingType, "Product tracking type");
         if (expirationTrackingRequired && trackingType == TrackingType.NONE) {
             throw new IllegalArgumentException(
                     "Expiration tracking requires LOT, SERIAL or LOT_AND_SERIAL tracking type");
@@ -137,14 +130,8 @@ public class Product {
         validateName(name);
         validateSku(sku);
         validateTracking(trackingType, expirationTrackingRequired);
-        if (organization == null) {
-            throw new IllegalArgumentException(
-                    "Product organization must not be null");
-        }
-        if (baseUom == null) {
-            throw new IllegalArgumentException(
-                    "Product base unit of measure must not be null");
-        }
+        DomainValidator.validateRequiredObject(organization, "Product organization");
+        DomainValidator.validateRequiredObject(baseUom, "Product base unit of measure");
         validateBaseUom(organization, baseUom);
 
         this.organization = organization;
@@ -167,14 +154,14 @@ public class Product {
     }
 
     public void discontinue() {
-        if(this.status == ProductStatus.DISCONTINUED) {
+        if (this.status == ProductStatus.DISCONTINUED) {
             return;
         }
         this.status = ProductStatus.DISCONTINUED;
     }
 
     public void reactivate() {
-        if(this.status == ProductStatus.ACTIVE) {
+        if (this.status == ProductStatus.ACTIVE) {
             return;
         }
         this.status = ProductStatus.ACTIVE;

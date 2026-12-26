@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import stockflow.app.validation.DomainValidator;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -46,15 +47,11 @@ public class UnitOfMeasure {
     }
 
     private static void validateCode(String code) {
-        if (code == null || code.isBlank() || code.length() > 20)
-            throw new IllegalArgumentException(
-                    "UOM code must contain between 1 and 20 characters and must not be blank");
+        DomainValidator.validateRequiredString(code, 20, "UOM code");
     }
 
     private static void validateName(String name) {
-        if (name == null || name.isBlank() || name.length() > 100)
-            throw new IllegalArgumentException(
-                    "UOM name must contain between 1 and 100 characters and must not be blank");
+        DomainValidator.validateRequiredString(name, 100, "UOM name");
     }
 
     public void rename(String name) {
